@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Piper 机械臂控制台
+Name[en]=Piper Control
+Comment=Piper 机械臂 CAN 控制与状态监视
+Exec=piper-control
+Icon=applications-engineering
+Terminal=false
+Categories=Science;Engineering;
+StartupNotify=true

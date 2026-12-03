@@ -1,0 +1,56 @@
+Piper 机械臂控制台 · Ubuntu 桌面版
+
+适用：Ubuntu 22.04，Intel/AMD 64 位（amd64 / x86_64）。
+不适用：Windows、macOS、ARM；Ubuntu 20.04 等更老版本没有验证。
+Python、PyQt5、piper_sdk、python-can 已打包，不需要 Conda 或 pip。
+
+推荐安装方式（.deb）：
+1. 把 piper-control_1.0.6+20261203_amd64.deb 复制到新电脑。
+2. 在文件所在目录打开终端，执行：
+   sudo apt install ./piper-control_1.0.6+20261203_amd64.deb
+3. 在应用程序菜单搜索“Piper 机械臂控制台”，或执行 piper-control。
+apt 会同时安装 can-utils、ethtool、中文字体和所需桌面系统库。
+首次安装需要网络，或者事先准备好这些系统依赖的离线安装包。
+卸载：sudo apt remove piper-control
+
+便携版（.tar.gz）：
+1. 解压整个压缩包，保留 PiperControl 和 _internal 在同一个文件夹。
+2. 首次使用可执行以下命令安装常见 Ubuntu 桌面依赖：
+   sudo apt update
+   sudo apt install can-utils ethtool iproute2 sudo fonts-noto-cjk libgl1 libegl1 libxcb-xinerama0 libxkbcommon-x11-0 libxcb-cursor0
+3. 终端进入解压目录后执行：./start.sh
+4. 可选：执行 ./install-desktop.sh，将入口添加到当前用户的应用程序菜单。
+   安装快捷入口后不要移动便携文件夹；移动后重新执行该脚本即可更新入口。
+
+连接设备：
+1. 使用受支持的 USB-CAN 适配器连接机械臂，确认机械臂已供电。
+2. 在软件里点击“查找 CAN 接口”。需要时输入当前电脑的 sudo 密码。
+3. 选择接口；未激活时点击“激活 CAN 接口”，程序使用 1 Mbps。
+4. 顶部“已连接”代表收到新的状态和关节反馈。反馈中断时检查接线、电源，
+   必要时点击“手动重连”。各台电脑的 USB 端口地址和 can 接口名可能不同。
+5. 使用“使能”和滑块控制前，确认周围空间、当前姿态及负载。
+   拖动关节滑块会立即发送目标；底部左侧可选度/弧度（默认度），右侧为随机位置。
+   切换单位不发送运动指令。“机械臂回零”保留在主界面，并同步六个滑块零目标。
+6. “主臂（示教）”用于主从随动中的示教输入；主臂仅发送控制流，
+   收到数据后显示“已连接／示教输出／使能未知”，没有普通状态反馈时不显示正常或已使能。
+   可在二级菜单读取“关节状态”查看示教输出。模式下拉框始终保留切回从臂的入口。
+   切换模式会复位失电，请先可靠支撑机械臂及负载。切回后等待普通反馈，再按需使能。
+   如果在机械臂端切回从臂，软件收到新的 CAN 控制模式（ctrl_mode=1）和关节反馈后
+   会自动更新角色；不会因此自动使能或发送运动指令。
+7. 两条机械臂分别接独立 USB-CAN 时，可在同一个控制台依次设置主臂和从臂，
+   手动使能从臂，然后点击底部“主从数据转发”。完整接线、启动和停止步骤见
+   source/Piper_sdk_ui/README.MD。双臂转发经过离线验证，尚未经过真机验证。
+
+首次部署仍需要电脑内核支持该 USB-CAN 设备。当前适配器使用 gs_usb 驱动。
+本安装包不会修改内核、替你设置任意型号 USB-CAN 驱动或刷新机械臂固件。
+本地测试使用 piper_sdk V3，配套机械臂固件 S-V1.9-0；其他固件需验证兼容性。
+
+诊断：
+离线自检：./PiperControl --self-test
+自检不会打开 CAN、使能或控制真实机械臂。
+启动日志：~/.local/state/piper-control/startup.log
+若设置了 XDG_STATE_HOME，日志位于该目录下的 piper-control/startup.log。
+
+软件源码、构建脚本和组件版本信息在 source/、BUILD-INFO.json、THIRD-PARTY.txt。
+LICENSES/ 保留所收集的第三方许可文本。上游 UI 仓库未单独声明整体许可证；
+各依赖保留各自许可，打包不改变它们的使用条款。
